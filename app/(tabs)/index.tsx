@@ -1,14 +1,45 @@
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, Pressable } from 'react-native';
 
-import EditScreenInfo from '@/components/EditScreenInfo';
+import RecentSpots from '@/components/RecentSpots';
 import { Text, View } from '@/components/Themed';
+import { featuredSpots } from '@/data/spots';
 
-export default function TabOneScreen() {
+const quickFilters = ['Quiet', 'Coffee', 'Study Rooms', 'Open Now'];
+
+export default function HomeScreen() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/(tabs)/index.tsx" />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={styles.greeting}>Find your next study spot</Text>
+          <Text style={styles.subheading}>Discover calm places for focused work.</Text>
+
+          {/* Search input is styled as a mobile card with gentle shadow */}
+          <View style={styles.searchWrapper}>
+            <TextInput
+              placeholder="Search a spot, building, or vibe"
+              placeholderTextColor="#6b7280"
+              style={styles.searchInput}
+            />
+          </View>
+
+          {/* Horizontal quick-filter chips for easy mobile selection */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            {quickFilters.map((filter) => (
+              <Pressable key={filter} style={styles.filterChip}>
+                <Text style={styles.filterText}>{filter}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Recent spots list renders the reusable SpotCard components */}
+        <RecentSpots spots={featuredSpots} />
+      </ScrollView>
     </View>
   );
 }
@@ -16,16 +47,57 @@ export default function TabOneScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#f8fafc',
   },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 32,
   },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
+  header: {
+    marginBottom: 16,
+  },
+  greeting: {
+    fontSize: 28,
+    fontWeight: '800',
+    lineHeight: 36,
+    marginBottom: 8,
+  },
+  subheading: {
+    fontSize: 15,
+    opacity: 0.75,
+    marginBottom: 18,
+    maxWidth: '90%',
+  },
+  searchWrapper: {
+    backgroundColor: '#ffffff',
+    borderRadius: 18,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
+    marginBottom: 14,
+  },
+  searchInput: {
+    height: 50,
+    paddingHorizontal: 16,
+    fontSize: 15,
+    color: '#111827',
+  },
+  filterScroll: {
+    paddingVertical: 4,
+  },
+  filterChip: {
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#e0f2fe',
+    marginRight: 10,
+  },
+  filterText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0369a1',
   },
 });

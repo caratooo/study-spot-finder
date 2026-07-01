@@ -1,0 +1,151 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Themed';
+import type { Spot } from '@/data/spots';
+
+type SpotCardProps = {
+  spot: Spot;
+};
+
+const busynessMeta = {
+  Low: {
+    label: 'Quiet',
+    color: '#16a34a',
+    tint: '#dcfce7',
+  },
+  Medium: {
+    label: 'Busy',
+    color: '#d97706',
+    tint: '#fef3c7',
+  },
+  High: {
+    label: 'Full',
+    color: '#dc2626',
+    tint: '#fee2e2',
+  },
+} as const;
+
+export default function SpotCard({ spot }: SpotCardProps) {
+  const meta = busynessMeta[spot.busyness];
+
+  return (
+    <Pressable style={styles.card}>
+      <View style={styles.headerRow}>
+        {/* Spot name and current busyness badge */}
+        <Text style={styles.name}>{spot.name}</Text>
+        <View style={[styles.badge, { backgroundColor: meta.tint }]}> 
+          <Text style={[styles.badgeText, { color: meta.color }]}>{meta.label}</Text>
+        </View>
+      </View>
+
+      <Text style={styles.location}>{spot.location}</Text>
+
+      {/* Busyness bars provide a quick glance at how busy the spot is */}
+      <View style={styles.busynessRow}>
+        {(['Low', 'Medium', 'High'] as const).map((level, index) => {
+          const isActive = spot.busyness === level;
+          const levelColor = busynessMeta[level].color;
+
+          return (
+            <View
+              key={level}
+              style={[
+                styles.bar,
+                index < 2 ? styles.barMargin : undefined,
+                isActive ? { backgroundColor: levelColor } : styles.inactiveBar,
+              ]}
+            />
+          );
+        })}
+      </View>
+
+      <Text style={styles.meta}>Rating {spot.rating}/5 • {spot.openHours}</Text>
+
+      {/* Amenity tags such as Wi-Fi and charging */}
+      <View style={styles.tagRow}>
+        {spot.amenities.map((amenity) => (
+          <View key={amenity} style={styles.tag}>
+            <Text style={styles.tagText}>{amenity}</Text>
+          </View>
+        ))}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 20,
+    padding: 18,
+    marginBottom: 14,
+    backgroundColor: '#ffffff',
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  name: {
+    fontSize: 17,
+    fontWeight: '800',
+    flex: 1,
+    paddingRight: 10,
+  },
+  badge: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  location: {
+    fontSize: 13,
+    opacity: 0.75,
+    marginBottom: 12,
+  },
+  busynessRow: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  bar: {
+    flex: 1,
+    height: 8,
+    borderRadius: 999,
+    backgroundColor: '#d1d5db',
+  },
+  barMargin: {
+    marginRight: 8,
+  },
+  inactiveBar: {
+    backgroundColor: '#d1d5db',
+  },
+  meta: {
+    fontSize: 13,
+    opacity: 0.8,
+    marginBottom: 12,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  tag: {
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    backgroundColor: '#f3f4f6',
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  tagText: {
+    fontSize: 12,
+    color: '#334155',
+  },
+});
