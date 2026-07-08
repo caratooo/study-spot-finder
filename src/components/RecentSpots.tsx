@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
   action: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#2563eb',
+    color: '#93c5fd',
   },
 });

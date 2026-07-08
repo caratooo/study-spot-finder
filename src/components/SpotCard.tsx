@@ -83,9 +83,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 14,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#0f172a',
     shadowColor: '#000',
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.16,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
     elevation: 4,
@@ -124,13 +124,13 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 8,
     borderRadius: 999,
-    backgroundColor: '#d1d5db',
+    backgroundColor: '#334155',
   },
   barMargin: {
     marginRight: 8,
   },
   inactiveBar: {
-    backgroundColor: '#d1d5db',
+    backgroundColor: '#334155',
   },
   meta: {
     fontSize: 13,
@@ -145,12 +145,12 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 6,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: '#1e293b',
     marginRight: 8,
     marginBottom: 8,
   },
   tagText: {
     fontSize: 12,
-    color: '#334155',
+    color: '#cbd5e1',
   },
 });

@@ -18,7 +18,7 @@ export default function HomeScreen() {
           <View style={styles.searchWrapper}>
             <TextInput
               placeholder="Search a spot, building, or vibe"
-              placeholderTextColor="#6b7280"
+              placeholderTextColor="#94a3b8"
               style={styles.searchInput}
             />
           </View>
@@ -47,7 +47,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#020617',
   },
   content: {
     paddingHorizontal: 20,
@@ -70,10 +70,10 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   searchWrapper: {
-    backgroundColor: '#ffffff',
+    backgroundColor: '#111827',
     borderRadius: 18,
     shadowColor: '#000',
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.15,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     height: 50,
     paddingHorizontal: 16,
     fontSize: 15,
-    color: '#111827',
+    color: '#f8fafc',
   },
   filterScroll: {
     paddingVertical: 4,
@@ -92,12 +92,12 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    backgroundColor: '#e0f2fe',
+    backgroundColor: '#1e293b',
     marginRight: 10,
   },
   filterText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0369a1',
+    color: '#93c5fd',
   },
 });
