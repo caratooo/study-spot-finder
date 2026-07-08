@@ -45,33 +45,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Search',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="three"
-        options={{
-          title: 'Favorites',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'bookmark.fill', android: 'bookmark', web: 'bookmark' }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="four"
+        name="profile"
         options={{
           title: 'Profile',
           tabBarIcon: ({ color }) => (

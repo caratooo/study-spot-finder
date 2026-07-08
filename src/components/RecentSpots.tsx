@@ -14,7 +14,6 @@ export default function RecentSpots({ spots }: RecentSpotsProps) {
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.title}>Recent spots</Text>
-          <Text style={styles.subtitle}>Fresh picks for today</Text>
         </View>
         {/* Placeholder action text in case this section is expanded later */}
         <Text style={styles.action}>See all</Text>

@@ -7,23 +7,28 @@ type SpotCardProps = {
   spot: Spot;
 };
 
-const busynessMeta = {
-  Low: {
-    label: 'Quiet',
+const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> = {
+  1: {
     color: '#16a34a',
     tint: '#dcfce7',
   },
-  Medium: {
-    label: 'Busy',
-    color: '#d97706',
-    tint: '#fef3c7',
+  2: {
+    color: '#65a30d',
+    tint: '#ecfccb',
   },
-  High: {
-    label: 'Full',
+  3: {
+    color: '#d97706',
+    tint: '#fde68a',
+  },
+  4: {
+    color: '#ea580c',
+    tint: '#fed7aa',
+  },
+  5: {
     color: '#dc2626',
     tint: '#fee2e2',
   },
-} as const;
+};
 
 export default function SpotCard({ spot }: SpotCardProps) {
   const meta = busynessMeta[spot.busyness];
@@ -34,7 +39,7 @@ export default function SpotCard({ spot }: SpotCardProps) {
         {/* Spot name and current busyness badge */}
         <Text style={styles.name}>{spot.name}</Text>
         <View style={[styles.badge, { backgroundColor: meta.tint }]}> 
-          <Text style={[styles.badgeText, { color: meta.color }]}>{meta.label}</Text>
+          <Text style={[styles.badgeText, { color: meta.color }]}>{spot.busyness}</Text>
         </View>
       </View>
 
@@ -42,24 +47,24 @@ export default function SpotCard({ spot }: SpotCardProps) {
 
       {/* Busyness bars provide a quick glance at how busy the spot is */}
       <View style={styles.busynessRow}>
-        {(['Low', 'Medium', 'High'] as const).map((level, index) => {
-          const isActive = spot.busyness === level;
-          const levelColor = busynessMeta[level].color;
+        {([1, 2, 3, 4, 5] as const).map((level, index) => {
+          const isActive = spot.busyness >= level;
+          const activeColor = meta.color;
 
           return (
             <View
               key={level}
               style={[
                 styles.bar,
-                index < 2 ? styles.barMargin : undefined,
-                isActive ? { backgroundColor: levelColor } : styles.inactiveBar,
+                index < 4 ? styles.barMargin : undefined,
+                isActive ? { backgroundColor: activeColor } : styles.inactiveBar,
               ]}
             />
           );
         })}
       </View>
 
-      <Text style={styles.meta}>Rating {spot.rating}/5 • {spot.openHours}</Text>
+      <Text style={styles.meta}>{spot.openHours}</Text>
 
       {/* Amenity tags such as Wi-Fi and charging */}
       <View style={styles.tagRow}>
