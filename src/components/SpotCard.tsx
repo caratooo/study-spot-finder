@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
@@ -31,10 +32,11 @@ const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> =
 };
 
 export default function SpotCard({ spot }: SpotCardProps) {
+  const router = useRouter();
   const meta = busynessMeta[spot.busyness];
 
   return (
-    <Pressable style={styles.card}>
+    <Pressable style={styles.card} onPress={() => router.push(`/spot/${spot.id}` as never)}>
       <View style={styles.headerRow}>
         {/* Spot name and current busyness badge */}
         <Text style={styles.name}>{spot.name}</Text>

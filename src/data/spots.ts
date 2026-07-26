@@ -6,6 +6,8 @@ export type Spot = {
   rating: number;
   openHours: string;
   amenities: string[];
+  liveReports: number;
+  characteristics: string[];
 };
 
 export const featuredSpots: Spot[] = [
@@ -17,6 +19,8 @@ export const featuredSpots: Spot[] = [
     rating: 4.8,
     openHours: 'Open until 11:00 PM',
     amenities: ['Wi-Fi', 'Charging', 'Quiet zones'],
+    liveReports: 12,
+    characteristics: ['Quiet', 'Plugs available', 'Great for deep work'],
   },
   {
     id: '2',
@@ -26,6 +30,8 @@ export const featuredSpots: Spot[] = [
     rating: 4.5,
     openHours: 'Open until 10:00 PM',
     amenities: ['Coffee', 'Power outlets', 'Group tables'],
+    liveReports: 8,
+    characteristics: ['Coffee nearby', 'Group tables', 'Good for collaboration'],
   },
   {
     id: '3',
@@ -35,5 +41,7 @@ export const featuredSpots: Spot[] = [
     rating: 4.2,
     openHours: 'Open until 9:00 PM',
     amenities: ['Snacks', 'Fast Wi-Fi', 'Food'],
+    liveReports: 20,
+    characteristics: ['Busy', 'Food available', 'Fast Wi-Fi'],
   },
 ];
