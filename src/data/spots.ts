@@ -8,6 +8,7 @@ export type Spot = {
   amenities: string[];
   liveReports: number;
   characteristics: string[];
+  selectedRating?: 1 | 2 | 3 | 4 | 5;
 };
 
 export const featuredSpots: Spot[] = [

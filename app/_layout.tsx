@@ -54,6 +54,8 @@ function RootLayoutNav() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="spot/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="spot/[id]/rate" options={{ headerShown: false }} />
+          <Stack.Screen name="spot/[id]/confirmation" options={{ headerShown: false }} />
           <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>

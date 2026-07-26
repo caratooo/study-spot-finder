@@ -81,7 +81,10 @@ export default function SpotDetailScreen() {
           <Text style={styles.primaryButtonText}>I’m heading here</Text>
         </Pressable>
 
-        <Pressable style={styles.secondaryButton}>
+        <Pressable
+          style={styles.secondaryButton}
+          onPress={() => router.push({ pathname: '/spot/[id]/rate', params: { id: spot.id } })}
+        >
           <Text style={styles.secondaryButtonText}>I’m already here - rate it</Text>
         </Pressable>
       </View>
