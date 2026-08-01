@@ -1,9 +1,6 @@
-export type Spot = {
-  id: number;
-  name: string;
-  building: number;
-  busyness: number;
-};
+import type { Spot as AppSpot } from '../data/spots';
+
+export type Spot = AppSpot;
 
 export type Building = {
   id: number;

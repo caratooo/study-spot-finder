@@ -95,7 +95,7 @@ export async function fetchSpotBusyness(spotId: number): Promise<number> {
   if (ratingsError) throw new Error(ratingsError.message);
 
   if (recentRatings && recentRatings.length > 0) {
-    const avg = recentRatings.reduce((sum, row) => sum + row.busyness, 0) / recentRatings.length;
+    const avg = recentRatings.reduce<number>((sum, row: { busyness: number }) => sum + row.busyness, 0) / recentRatings.length;
     return Math.round(avg);
   }
 

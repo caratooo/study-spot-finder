@@ -41,7 +41,10 @@ export default function HomeScreen() {
         ) : error ? (
           <Text style={styles.errorText}>Failed to load spots</Text>
         ) : (
-          <RecentSpots spots={spots ?? []} />
+          <>
+            <RecentSpots spots={spots ?? []} title="Recent spots" />
+            <RecentSpots spots={spots ?? []} title="All spots" />
+          </>
         )}
       </ScrollView>
     </View>

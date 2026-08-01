@@ -6,14 +6,15 @@ import type { Spot } from '@/data/spots';
 
 type RecentSpotsProps = {
   spots: Spot[];
+  title?: string;
 };
 
-export default function RecentSpots({ spots }: RecentSpotsProps) {
+export default function RecentSpots({ spots, title = 'Recent spots' }: RecentSpotsProps) {
   return (
     <View style={styles.section}>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.title}>Recent spots</Text>
+          <Text style={styles.title}>{title}</Text>
         </View>
         {/* Placeholder action text in case this section is expanded later */}
         <Text style={styles.action}>See all</Text>
