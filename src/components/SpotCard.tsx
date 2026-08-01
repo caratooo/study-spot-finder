@@ -1,5 +1,6 @@
 import { Text } from "@/components/Themed";
 import type { Spot } from "@/data/spots";
+import { useSpotBusyness } from "@/hooks/useSpotBusyness";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -17,7 +18,8 @@ const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> =
   };
 
 export default function SpotCard({ spot }: SpotCardProps) {
-  const busyness = spot.busyness as 1 | 2 | 3 | 4 | 5;
+  const { data: liveBusyness } = useSpotBusyness(spot.id);
+  const busyness = (liveBusyness ?? spot.busyness) as 1 | 2 | 3 | 4 | 5;
   const meta = busynessMeta[busyness] ?? busynessMeta[3];
   const router = useRouter();
 

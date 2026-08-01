@@ -82,3 +82,54 @@ export async function fetchFavSpots(favSpotIds: number[]): Promise<Spot[]> {
 
   return data ?? [];
 }
+
+export async function fetchSpotBusyness(spotId: number): Promise<number> {
+  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+
+  const { data: recentRatings, error: ratingsError } = await supabase
+    .from('VisitedSpot')
+    .select('busyness')
+    .eq('spot', spotId)
+    .gte('time', twoHoursAgo);
+
+  if (ratingsError) throw new Error(ratingsError.message);
+
+  if (recentRatings && recentRatings.length > 0) {
+    const avg = recentRatings.reduce((sum, row) => sum + row.busyness, 0) / recentRatings.length;
+    return Math.round(avg);
+  }
+
+  const { data: spot, error: spotError } = await supabase
+    .from('Spot')
+    .select('busyness')
+    .eq('id', spotId)
+    .single();
+
+  if (spotError || !spot) throw new Error(spotError?.message ?? 'Spot not found');
+  return spot.busyness;
+}
+
+export async function submitRating(
+  spotId: number,
+  userId: number,
+  busyness: number
+): Promise<void> {
+  const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+
+  const { data: existing, error: checkError } = await supabase
+    .from('VisitedSpot')
+    .select('id')
+    .eq('spot', spotId)
+    .eq('user', userId)
+    .gte('time', twoHoursAgo)
+    .limit(1);
+
+  if (checkError) throw new Error(checkError.message);
+  if (existing && existing.length > 0) throw new Error('already_rated');
+
+  const { error: insertError } = await supabase
+    .from('VisitedSpot')
+    .insert({ spot: spotId, user: userId, busyness, time: new Date().toISOString() });
+
+  if (insertError) throw new Error(insertError.message);
+}

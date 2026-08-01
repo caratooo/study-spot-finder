@@ -24,6 +24,7 @@ export type VisitedSpot = {
   spot: number;
   user: number;
   time: string;
+  busyness: number;
 };
 
 export type UserRow = {

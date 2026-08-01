@@ -1,12 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import { featuredSpots } from '@/data/spots';
-
-const userName = 'Maya';
-const studentsHelped = 24;
+import { useSpots } from '@/hooks/useSpots';
 
 const busynessStatusMap: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Quiet',
@@ -24,25 +20,27 @@ const selectedSegmentColors: Record<1 | 2 | 3 | 4 | 5, string> = {
   5: '#dc2626',
 };
 
+const studentsHelped = 24;
+
 export default function ConfirmationScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; rating?: string }>();
+  const spotId = parseInt(params.id ?? '0', 10);
+  const rating = parseInt(params.rating ?? '0', 10) as 1 | 2 | 3 | 4 | 5;
 
-  const spot = useMemo(
-    () => featuredSpots.find((item) => item.id === params.id),
-    [params.id]
-  );
+  const { data: spots } = useSpots();
+  const spot = spots?.find((item) => item.id === spotId);
 
-  if (!spot) {
+  if (!spot || !rating || rating < 1 || rating > 5) {
     return (
       <View style={styles.container}>
-        <Stack.Screen options={{ title: 'Spot not found' }} />
-        <Text style={styles.errorText}>Spot not found.</Text>
+        <Stack.Screen options={{ title: 'Confirmation' }} />
+        <Text style={styles.errorText}>Something went wrong.</Text>
       </View>
     );
   }
 
-  const currentStatus = busynessStatusMap[spot.busyness];
+  const currentStatus = busynessStatusMap[rating];
   const indicatorLevels = [1, 2, 3, 4, 5];
 
   return (
@@ -54,14 +52,14 @@ export default function ConfirmationScreen() {
           <Text style={styles.iconText}>✓</Text>
         </View>
 
-        <Text style={styles.heading}>Thanks, {userName}! 🎉</Text>
+        <Text style={styles.heading}>Thanks! 🎉</Text>
         <Text style={styles.subheading}>Your update is live for everyone searching this spot.</Text>
 
         <View style={styles.summaryCard}>
           <View style={styles.cardHeader}>
             <View style={styles.cardTitleBlock}>
               <Text style={styles.cardTitle}>{spot.name}</Text>
-              <Text style={styles.cardLocation}>{spot.location}</Text>
+              <Text style={styles.cardLocation}>{spot.buildingName}</Text>
             </View>
             <Text style={styles.busynessLabel}>{currentStatus}</Text>
           </View>
@@ -72,8 +70,8 @@ export default function ConfirmationScreen() {
                 key={level}
                 style={[
                   styles.indicatorSegment,
-                  level <= spot.busyness
-                    ? { backgroundColor: selectedSegmentColors[spot.busyness] }
+                  level <= rating
+                    ? { backgroundColor: selectedSegmentColors[rating] }
                     : styles.indicatorSegmentInactive,
                 ]}
               />
@@ -82,7 +80,7 @@ export default function ConfirmationScreen() {
         </View>
 
         <Text style={styles.footerText}>
-          You’ve helped <Text style={styles.footerHighlight}>{studentsHelped} students</Text> find a seat this week.
+          You've helped <Text style={styles.footerHighlight}>{studentsHelped} students</Text> find a seat this week.
         </Text>
       </View>
 

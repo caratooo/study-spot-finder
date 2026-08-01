@@ -1,9 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import { featuredSpots } from '@/data/spots';
+import { useSpots } from '@/hooks/useSpots';
+import { useSubmitRating } from '@/hooks/useSubmitRating';
+import { useAppSelector } from '@/hooks/useStore';
 
 const ratingOptions = [
   { value: 1, label: 'Quiet', color: '#16a34a' },
@@ -16,12 +18,14 @@ const ratingOptions = [
 export default function RateBusynessScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
+  const spotId = parseInt(params.id ?? '0', 10);
   const [selectedRating, setSelectedRating] = useState<1 | 2 | 3 | 4 | 5 | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const spot = useMemo(
-    () => featuredSpots.find((item) => item.id === params.id),
-    [params.id]
-  );
+  const userId = useAppSelector((state) => state.auth.user?.id);
+  const { data: spots } = useSpots();
+  const spot = spots?.find((item) => item.id === spotId);
+  const { mutate: submitRating, isPending } = useSubmitRating();
 
   if (!spot) {
     return (
@@ -32,18 +36,37 @@ export default function RateBusynessScreen() {
     );
   }
 
+  if (!userId) {
+    return (
+      <View style={styles.container}>
+        <Stack.Screen options={{ title: 'Rate busyness' }} />
+        <Text style={styles.errorText}>Please log in to rate this spot.</Text>
+      </View>
+    );
+  }
+
   const handleSubmit = () => {
-    if (!selectedRating) {
-      return;
-    }
+    if (!selectedRating || !userId) return;
+    setErrorMessage(null);
 
-    const targetSpot = featuredSpots.find((item) => item.id === spot.id);
-    if (targetSpot) {
-      targetSpot.selectedRating = selectedRating;
-      targetSpot.busyness = selectedRating;
-    }
-
-    router.push({ pathname: '/spot/[id]/confirmation', params: { id: spot.id } });
+    submitRating(
+      { spotId, userId, busyness: selectedRating },
+      {
+        onSuccess: () => {
+          router.replace({
+            pathname: '/spot/[id]/confirmation',
+            params: { id: spotId, rating: selectedRating },
+          });
+        },
+        onError: (error: Error) => {
+          if (error.message === 'already_rated') {
+            setErrorMessage("You've already rated this spot in the last 2 hours.");
+          } else {
+            setErrorMessage('Something went wrong. Please try again.');
+          }
+        },
+      }
+    );
   };
 
   return (
@@ -57,7 +80,7 @@ export default function RateBusynessScreen() {
 
         <Text style={styles.title}>How packed is it?</Text>
         <Text style={styles.spotName}>{spot.name}</Text>
-        <Text style={styles.location}>{spot.location}</Text>
+        <Text style={styles.location}>{spot.buildingName}</Text>
       </View>
 
       <View style={styles.ratingRow}>
@@ -96,19 +119,20 @@ export default function RateBusynessScreen() {
 
       <View style={styles.centerContent}>
         <Text style={styles.centerDescription}>
-          {selectedRating ? ratingOptions.find((option) => option.value === selectedRating)?.label : 'Tap a number to rate.'}
+          {selectedRating
+            ? ratingOptions.find((option) => option.value === selectedRating)?.label
+            : 'Tap a number to rate.'}
         </Text>
+        {errorMessage && <Text style={styles.inlineError}>{errorMessage}</Text>}
       </View>
 
-      <Text style={styles.helperText}>Tap a number to rate.</Text>
-
       <Pressable
-        style={[styles.submitButton, !selectedRating && styles.submitButtonDisabled]}
-        disabled={!selectedRating}
+        style={[styles.submitButton, (!selectedRating || isPending) && styles.submitButtonDisabled]}
+        disabled={!selectedRating || isPending}
         onPress={handleSubmit}
       >
         <Text style={styles.submitButtonText}>
-          {selectedRating ? 'Submit rating' : 'Select a rating above.'}
+          {isPending ? 'Submitting…' : selectedRating ? 'Submit rating' : 'Select a rating above.'}
         </Text>
       </Pressable>
     </View>
@@ -187,6 +211,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     minHeight: 90,
+    gap: 12,
   },
   centerDescription: {
     fontSize: 22,
@@ -194,11 +219,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#f8fafc',
   },
-  helperText: {
+  inlineError: {
+    fontSize: 14,
+    color: '#f87171',
     textAlign: 'center',
-    fontSize: 15,
-    opacity: 0.75,
-    marginTop: 8,
   },
   submitButton: {
     backgroundColor: '#2563eb',

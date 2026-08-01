@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { Text } from '@/components/Themed';
-import { featuredSpots } from '@/data/spots';
+import { useSpots } from '@/hooks/useSpots';
+import { useSpotBusyness } from '@/hooks/useSpotBusyness';
 
 const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> = {
   1: { color: '#16a34a', tint: '#dcfce7' },
@@ -16,7 +17,12 @@ const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> =
 export default function SpotDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
-  const spot = featuredSpots.find((item) => item.id === params.id);
+  const spotId = parseInt(params.id ?? '0', 10);
+
+  const { data: spots } = useSpots();
+  const spot = spots?.find((item) => item.id === spotId);
+
+  const { data: liveBusyness, isLoading: busynessLoading } = useSpotBusyness(spotId);
 
   if (!spot) {
     return (
@@ -27,8 +33,10 @@ export default function SpotDetailScreen() {
     );
   }
 
-  const meta = busynessMeta[spot.busyness];
-  const progressPercent = spot.busyness * 20;
+  const busynessValue = liveBusyness ?? spot.busyness;
+  const safebusyness = (Math.min(5, Math.max(1, busynessValue)) as 1 | 2 | 3 | 4 | 5);
+  const meta = busynessMeta[safebusyness];
+  const progressPercent = safebusyness * 20;
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
@@ -48,44 +56,57 @@ export default function SpotDetailScreen() {
       <View style={styles.busynessCard}>
         <View style={styles.gaugeContainer}>
           <Svg width={148} height={148} viewBox="0 0 148 148" style={styles.svg}>
-            <Circle cx="74" cy="74" r={radius} stroke={`${meta.color}33`} strokeWidth="12" fill="none" />
             <Circle
               cx="74"
               cy="74"
               r={radius}
-              stroke={meta.color}
+              stroke={busynessLoading ? '#334155' : `${meta.color}33`}
               strokeWidth="12"
               fill="none"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              transform="rotate(-90 74 74)"
             />
+            {!busynessLoading && (
+              <Circle
+                cx="74"
+                cy="74"
+                r={radius}
+                stroke={meta.color}
+                strokeWidth="12"
+                fill="none"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeDashoffset}
+                transform="rotate(-90 74 74)"
+              />
+            )}
           </Svg>
           <View style={styles.innerCircle}>
-            <Text style={[styles.busynessNumber, { color: meta.color }]}>{spot.busyness}</Text>
-            <Text style={styles.outOfText}>of 5</Text>
+            {busynessLoading ? (
+              <Text style={[styles.busynessNumber, { color: '#475569' }]}>—</Text>
+            ) : (
+              <>
+                <Text style={[styles.busynessNumber, { color: meta.color }]}>{safebusyness}</Text>
+                <Text style={styles.outOfText}>of 5</Text>
+              </>
+            )}
           </View>
         </View>
       </View>
 
       <View style={styles.infoCard}>
         <Text style={styles.characteristicsTitle}>Details</Text>
-        <Text style={styles.characteristicsText}>
-          {spot.liveReports} live reports • {spot.characteristics.join(' • ')}
-        </Text>
+        <Text style={styles.characteristicsText}>{spot.buildingName}</Text>
       </View>
 
       <View style={styles.actions}>
         <Pressable style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>I’m heading here</Text>
+          <Text style={styles.primaryButtonText}>I'm heading here</Text>
         </Pressable>
 
         <Pressable
           style={styles.secondaryButton}
-          onPress={() => router.push({ pathname: '/spot/[id]/rate', params: { id: spot.id } })}
+          onPress={() => router.push({ pathname: '/spot/[id]/rate', params: { id: spotId } })}
         >
-          <Text style={styles.secondaryButtonText}>I’m already here - rate it</Text>
+          <Text style={styles.secondaryButtonText}>I'm already here - rate it</Text>
         </Pressable>
       </View>
     </View>
