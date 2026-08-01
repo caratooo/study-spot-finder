@@ -1,22 +1,27 @@
-import { useEffect, useState } from 'react';
-import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { Stack, router } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import 'react-native-reanimated';
-import { Provider, useDispatch, useSelector } from 'react-redux';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useFonts } from "expo-font";
+import {
+  DarkTheme,
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  router,
+} from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect, useState } from "react";
+import "react-native-reanimated";
+import { Provider, useDispatch, useSelector } from "react-redux";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
-import { store } from '@/store';
-import type { RootState } from '@/store';
-import { setUser } from '@/features/auth/authSlice';
-import { loadSession } from '@/lib/session';
+import { setUser } from "@/features/auth/authSlice";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { loadSession } from "@/lib/session";
+import type { RootState } from "@/store";
+import { store } from "@/store";
 
-export { ErrorBoundary } from 'expo-router';
+export { ErrorBoundary } from "expo-router";
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  initialRouteName: "(tabs)",
 };
 
 SplashScreen.preventAutoHideAsync();
@@ -25,7 +30,7 @@ const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
 
   useEffect(() => {
@@ -63,19 +68,29 @@ function RootLayoutNav() {
   useEffect(() => {
     if (!sessionChecked) return;
     if (user) {
-      router.replace('/(tabs)/home' as any);
+      router.replace("/(tabs)/home" as any);
     } else {
-      router.replace('/(auth)/login' as any);
+      router.replace("/(auth)/login" as any);
     }
   }, [user, sessionChecked]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="spot/[id]" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="spot/[id]/rate"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="spot/[id]/confirmation"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen name="modal" options={{ presentation: "modal" }} />
+        </Stack>
+      </ThemeProvider>
+    </Provider>
   );
 }

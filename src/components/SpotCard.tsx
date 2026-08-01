@@ -1,29 +1,37 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/Themed';
-import type { Spot } from '@/data/spots';
+import { Text } from "@/components/Themed";
+import type { Spot } from "@/data/spots";
+import { useRouter } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
 
 type SpotCardProps = {
   spot: Spot;
 };
 
-const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> = {
-  1: { color: '#16a34a', tint: '#dcfce7' },
-  2: { color: '#65a30d', tint: '#ecfccb' },
-  3: { color: '#d97706', tint: '#fde68a' },
-  4: { color: '#ea580c', tint: '#fed7aa' },
-  5: { color: '#dc2626', tint: '#fee2e2' },
-};
+const busynessMeta: Record<1 | 2 | 3 | 4 | 5, { color: string; tint: string }> =
+  {
+    1: { color: "#16a34a", tint: "#dcfce7" },
+    2: { color: "#65a30d", tint: "#ecfccb" },
+    3: { color: "#d97706", tint: "#fde68a" },
+    4: { color: "#ea580c", tint: "#fed7aa" },
+    5: { color: "#dc2626", tint: "#fee2e2" },
+  };
 
 export default function SpotCard({ spot }: SpotCardProps) {
-  const busyness = (spot.busyness as 1 | 2 | 3 | 4 | 5);
+  const busyness = spot.busyness as 1 | 2 | 3 | 4 | 5;
   const meta = busynessMeta[busyness] ?? busynessMeta[3];
+  const router = useRouter();
 
   return (
-    <Pressable style={styles.card}>
+    <Pressable
+      style={styles.card}
+      onPress={() => router.push(`/spot/${spot.id}` as never)}
+    >
       <View style={styles.headerRow}>
         <Text style={styles.name}>{spot.name}</Text>
         <View style={[styles.badge, { backgroundColor: meta.tint }]}>
-          <Text style={[styles.badgeText, { color: meta.color }]}>{spot.busyness}</Text>
+          <Text style={[styles.badgeText, { color: meta.color }]}>
+            {spot.busyness}
+          </Text>
         </View>
       </View>
 
@@ -38,7 +46,9 @@ export default function SpotCard({ spot }: SpotCardProps) {
             style={[
               styles.bar,
               index < 4 ? styles.barMargin : undefined,
-              busyness >= level ? { backgroundColor: meta.color } : styles.inactiveBar,
+              busyness >= level
+                ? { backgroundColor: meta.color }
+                : styles.inactiveBar,
             ]}
           />
         ))}
@@ -52,22 +62,22 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 14,
-    backgroundColor: '#0f172a',
-    shadowColor: '#000',
+    backgroundColor: "#0f172a",
+    shadowColor: "#000",
     shadowOpacity: 0.16,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
     elevation: 4,
   },
   headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 10,
   },
   name: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: "800",
     flex: 1,
     paddingRight: 10,
   },
@@ -78,7 +88,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   location: {
     fontSize: 13,
@@ -86,7 +96,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   busynessRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 4,
   },
   bar: {
@@ -98,6 +108,6 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   inactiveBar: {
-    backgroundColor: '#334155',
+    backgroundColor: "#334155",
   },
 });
