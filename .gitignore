@@ -45,3 +45,4 @@ yarn-error.*
 .vscode/
 CLAUDE.md
 AGENTS.md
+docs/

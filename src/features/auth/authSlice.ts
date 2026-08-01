@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
 interface AuthState {
-  user: { id: string; email: string } | null;
+  user: { id: number; email: string } | null;
   status: 'idle' | 'loading' | 'authenticated' | 'error';
 }
 
