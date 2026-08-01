@@ -100,8 +100,6 @@ export default function RateBusynessScreen() {
         </Text>
       </View>
 
-      <Text style={styles.helperText}>Tap a number to rate.</Text>
-
       <Pressable
         style={[styles.submitButton, !selectedRating && styles.submitButtonDisabled]}
         disabled={!selectedRating}
